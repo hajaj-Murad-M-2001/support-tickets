@@ -13,6 +13,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\ValidationException;
+use App\Notifications\TicketAssigned;
+use App\Notifications\TicketStatusChanged;
 
 class TicketController extends Controller
 {
@@ -58,6 +60,7 @@ class TicketController extends Controller
 
         $ticket->status = $next;
         $ticket->save();
+        $ticket->user->notify(new TicketStatusChanged($ticket));
 
         return new TicketResource($ticket);
     }
@@ -68,6 +71,7 @@ class TicketController extends Controller
 
         $ticket->assigned_to = $request->validated('assigned_to');
         $ticket->save();
+        $ticket->assignee()->first()?->notify(new TicketAssigned($ticket));
 
         return new TicketResource($ticket);
     }
